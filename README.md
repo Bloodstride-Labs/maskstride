@@ -137,6 +137,26 @@ Maskstride 0.3.0 had lower median latency than the OpenCV workflows in 18 of 18 
 
 The Rust package ultrafast-pycocotools won the prepared 32 × 32 object comparison. Each displayed value is a median over 30 overlap samples or 100 image samples. Camera and video throughput are outside these benchmark claims.
 
+### Other measured competitors
+
+Median times in milliseconds for a full batch. Each overlap row comes from the same 30-sample run across all six workflows.
+
+| Overlap | Maskstride | OpenCV | NumPy | Packed NumPy | pycocotools | ultrafast-pycocotools (Rust) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Single · raw | 0.0536 | 0.0893 | 0.0945 | 0.1579 | 0.2537 | 0.0988 |
+| COCO8-Seg · raw | 9.1473 | 42.5069 | 160.2230 | 112.2850 | 148.1560 | 89.1381 |
+| COCO8-Seg · prepared | 0.4983 | 38.7976 | 149.8308 | 80.2053 | 2.4758 | 0.8894 |
+| Crowded · prepared | 0.6833 | 84.5921 | 428.5227 | 276.2572 | 1.4155 | 0.5860 |
+
+A [separate image comparison](compare_images.py) times count and bounds and fixed thresholding on eight binary masks. The four methods ran in shuffled order in one process using the COCO8-Seg fixture, with four warmups and 100 measured samples each. Every output matched OpenCV. Values are batch medians in milliseconds. This comparison includes allocating the results. The original segmentation pipeline above has only an OpenCV reference.
+
+| Operation | Maskstride | OpenCV | NumPy | Pillow |
+| --- | ---: | ---: | ---: | ---: |
+| measure | 0.4495 | 0.6960 | 7.4804 | 10.0238 |
+| threshold | 1.4576 | 1.4774 | 8.3274 | 8.2333 |
+
+After the native build, install the versions in [bench-requirements.txt](bench-requirements.txt) and run `python compare_images.py path/to/coco8-seg.zip` to collect a new [raw report](image-comparison.json). Keep separately collected timings in separate tables.
+
 ## Build from source
 
 Use [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), Clang 16+ and 64-bit Python 3.12. On Windows install MSVC C++ Build Tools, Windows SDK and LLVM with lld-link. Put the toolchain on PATH. Start in the repository root.

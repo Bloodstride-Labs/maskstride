@@ -64,3 +64,16 @@ for case in vision["cases"]:
 for unit in ("win_amd64", "linux_x86_64"):
     assert f"maskstride-{version}-cp311-abi3-{unit}.whl" in scripts
 print("Release version, install commands and image benchmark selectors verified")
+
+extra = json.loads((root / "image-comparison.json").read_text())
+shown = json.loads((site / "image-comparison.json").read_text())
+assert set(extra["cases"]) == set(shown) == {"measure", "threshold"}
+for name, methods in extra["cases"].items():
+    assert set(methods) == set(shown[name]) == {"Maskstride", "OpenCV", "NumPy", "Pillow"}
+    for label, values in methods.items():
+        samples = sorted(values)
+        assert len(samples) == 100 and samples[0] > 0
+        median, p95 = shown[name][label]
+        assert abs(median - (samples[49]+samples[50])/2000) < .001
+        assert abs(p95 - (samples[94]*.95+samples[95]*.05)/1000) < .001
+print("Additional four-workflow image comparisons verified")

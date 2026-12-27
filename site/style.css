@@ -44,3 +44,9 @@
 @media(max-width:680px){.resultsBand{display:block}.resultsBand div{display:grid;grid-template-columns:42% 1fr;align-items:center;padding:15px 0;gap:7px}.resultsBand b{font-size:clamp(23px,6.2vw,33px)}.resultsBand span{font-size:12px;margin:0}}
 
 .switch{flex-wrap:wrap}@media(max-width:440px){.switch{gap:12px}.switch button{font-size:12px}}
+
+#extraComparison{margin:24px 0 12px;border-top:1px solid #573130;padding:20px 0}
+#extraComparison[hidden]{display:none}
+#extraComparison h3{font-size:22px;margin:6px 0}
+#competitorNote{line-height:1.65}
+#extraChart{margin:15px 0 0}

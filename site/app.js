@@ -52,6 +52,7 @@ async function lab() {
 
 async function compare() {
   const results = await (await fetch("./scores.json")).json();
+  const extra = await fetch("./image-comparison.json").then(r=>r.json()).catch(()=>({}));
   const draw = () => {
     const name = $("workload").value;
     const image = results.some(r => r.case === name && r.mode === "image");
@@ -67,15 +68,27 @@ async function compare() {
     $("chart").replaceChildren();
     $("caption").textContent = (image ? entry.images + (name === "segment" ? " photos" : " masks") : entry.pairs.toLocaleString("en-US") + " pair" + (entry.pairs === 1 ? "" : "s"))
       + " · " + ["Median", "95th percentile"][idx] + " latency · Lower is better";
-    for (const [name, time] of times) {
+    const drawRows = (target, series) => {
+      for (const [name, time] of series) {
       const row = document.createElement("div");
       row.className = name === "Maskstride" ? "row ours" : "row";
       const label = document.createElement("span"), bar = document.createElement("div"), value = document.createElement("b");
       label.textContent = name;
       value.textContent = time < 1000 ? time.toFixed(2) + " µs" : (time / 1000).toFixed(3) + " ms";
-      bar.style.width = (100*time/times.at(-1)[1]) + "%";
-      row.append(label,bar,value); $("chart").append(row);
+      bar.style.width = (100*time/series.at(-1)[1]) + "%";
+      row.append(label,bar,value); target.append(row);
+      }
+    };
+    drawRows($("chart"), times);
+    $("extraChart").replaceChildren();
+    $("extraComparison").hidden = !extra[name];
+    if (extra[name]) {
+      const series = Object.entries(extra[name]).map(([key,v])=>[key,v[idx]]).sort((a,b)=>a[1]-b[1]);
+      drawRows($("extraChart"),series);
     }
+    $("competitorNote").textContent = image
+      ? (name === "segment" ? "OpenCV is the full-pipeline reference. For comparable NumPy and Pillow timings, select Count and box or Binary threshold. The COCO libraries are measured on mask overlap." : "Release comparison against OpenCV. The separate study adds NumPy and Pillow.")
+      : "Time ÷ Maskstride time · " + times.filter(([key])=>key!=="Maskstride").map(([key,v])=>key+" "+(v/entry.stats.Maskstride[idx]).toFixed(2)+"×").join(" · ")+". Below 1× favors the other workflow.";
     $("detail").textContent = {
       "segment":"Grayscale conversion, Otsu thresholding, 3 × 3 opening, labels, bounding boxes, areas and centroids. Decoding is excluded.",
       "measure":"Count foreground pixels and compute their bounding rectangle in eight masks derived from COCO8-Seg photos.",

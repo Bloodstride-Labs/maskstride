@@ -76,13 +76,20 @@
 <section class="bench" id="bench">
 <div class="tag">03 &nbsp; / &nbsp; Performance</div>
 <h2>Compare the same inputs.</h2>
-<p class="body">On one Windows laptop, Maskstride 0.3.0 had lower median latency than the OpenCV workflows in 18 of 18 cases. At the 95th percentile, it led in 17. Explore the individual measurements below.</p>
+<p class="body">On one Windows laptop, Maskstride 0.3.0 had lower median latency than the OpenCV workflows in 18 of 18 cases. At the 95th percentile, it led in 17. The overlap chart also covers NumPy, packed NumPy, pycocotools and Rust ultrafast-pycocotools. Compare NumPy and Pillow on two image operations below.</p>
 <div class="resultsBand"><div><b>4.65×</b><span>OpenCV time ÷ Maskstride time<br>184 pairs, both inputs raw</span></div><div><b>36.32 ms</b><span>Segmentation of eight photos<br>OpenCV took 47.16 ms</span></div><div><b>3.9%</b><span>Smallest median lead<br>Binary threshold</span></div></div>
 <div class="inputs"><label>Workload<select id="workload"><optgroup label="Mask overlap"><option>COCO8-Seg</option><option value="Single">Single pair</option><option value="Objects">16 × 16 objects</option><option value="Crowded">32 × 32 objects</option><option value="Noise">Dense noise</option></optgroup><optgroup label="Image processing"><option value="segment">Full segmentation</option><option value="measure">Count and box</option><option value="threshold">Binary threshold</option></optgroup></select></label>
 <label id="modeLabel">Preparation<select id="mode"><option value="raw">Both inputs raw</option><option value="prepared">Both inputs prepared</option><option value="tracking">One input prepared</option></select></label>
 <label>Statistic<select id="stat"><option value="0">Median</option><option value="1">95th percentile</option></select></label></div>
 <p id="caption" aria-live="polite"></p>
 <div id="chart" aria-live="polite"></div>
+<p class="note" id="competitorNote"></p>
+<div id="extraComparison" hidden>
+  <h3>Four workflows · separate run</h3>
+  <p class="note">Same eight masks and cutoff where applicable. This run includes all four Python workflows, with conversion and output allocation inside the timer. Compare rows within this chart.</p>
+  <div id="extraChart" aria-live="polite"></div>
+  <p class="note">100 shuffled samples per method · <a href="https://github.com/Bloodstride-Labs/maskstride/blob/main/compare_images.py">Runner ↗</a> · <a href="https://github.com/Bloodstride-Labs/maskstride/blob/main/image-comparison.json">Raw data ↗</a></p>
+</div>
 <p class="note" id="detail"></p>
 <p class="note">Windows x64 · Intel Core i5-13420H · OpenCV 5.1 on one CPU thread · <span id="rounds">30 samples per method</span>. <a id="methodLink" href="https://github.com/Bloodstride-Labs/maskstride/blob/v0.3.0/BENCHMARKS.md">Methods and limitations ↗</a> &nbsp; <a id="dataLink" href="https://github.com/Bloodstride-Labs/maskstride/blob/v0.3.0/results.json">Raw data ↗</a></p>
 </section>
