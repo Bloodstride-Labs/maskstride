@@ -106,6 +106,29 @@ with TemporaryDirectory() as folder:
 
 process_video.process requires fresh output names on filesystems with hard-link support. It stages each file in its destination directory. The video name appears only after successful encoding and publication of any requested sidecar. If the video path is taken during encoding, the competing file is left intact and the new sidecar is rolled back. This is not a crash-atomic two-file transaction. After a hard kill, inspect orphaned staging directories or a sidecar without its video. A requested frame limit is a successful stop.
 
+### Verify a recording before publishing
+
+Run both commands in a scratch directory using fresh output names. The first creates a four-frame FFV1 recording from a generated pattern without opening a camera. Its JSON result includes `"frames": 4` and `"verified": true`.
+
+~~~sh
+python process_video.py --pattern --limit 4 --codec FFV1 --output demo.mkv --expected-frames 4 --verify-output
+~~~
+
+- `--expected-frames` checks the processed segment count (including any `--limit`). It catches a short or truncated input—such as silent early EOF—before either staged output is published. It does not catch dropped frames replaced by duplicates.
+- `--verify-output` re-decodes the staged file after the encoder closes to check frame dimensions, frame count, and playback rate (0.1 percent relative tolerance). It catches encoding or output-stream mismatches at the cost of a second sequential decode.
+
+The second command processes four frames while expecting three. Set the expected count below the limit here. A count above the limit fails argument validation before processing starts.
+
+~~~sh
+python process_video.py --pattern --limit 4 --codec FFV1 --output demo-fail.mkv --expected-frames 3 --verify-output
+~~~
+
+This command exits with an error containing `Expected 3 frames, decoded 4`. The staged video is discarded and `demo-fail.mkv` remains absent. The successful recording is still available. Check both outcomes before removing it.
+
+~~~sh
+python -c "from pathlib import Path; assert not Path('demo-fail.mkv').exists(); Path('demo.mkv').unlink()"
+~~~
+
 ## Raster area and polygon area
 
 The number of foreground samples differs from the area inside their centerline contour. For a filled square with ten samples per side, the centers span nine units along each edge. A vertical line has ten samples but zero enclosed area.

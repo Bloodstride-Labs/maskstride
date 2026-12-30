@@ -444,6 +444,30 @@ class Media(unittest.TestCase):
                         process_video.process(cap, path, codec="FFV1", threshold=invalid)
                     self.assertFalse(path.exists())
 
+    def test_recording_verification_cli(self):
+        from io import StringIO
+
+        video = self.folder / "demo.mkv"
+        rejected = self.folder / "demo-fail.mkv"
+        args = ["process_video.py", "--pattern", "--limit", "4", "--codec", "FFV1",
+                "--verify-output"]
+        with patch("sys.argv", args + ["--output", str(video), "--expected-frames", "4"]), \
+                patch("sys.stdout", new_callable=StringIO) as stdout:
+            process_video.main()
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(result["frames"], 4)
+        self.assertIs(result["verified"], True)
+        saved = video.read_bytes()
+        self.assertTrue(saved)
+
+        # A count above the limit exits in argparse. Exercise the actual
+        # end-of-input check with a count below the limit instead.
+        with patch("sys.argv", args + ["--output", str(rejected), "--expected-frames", "3"]):
+            with self.assertRaisesRegex(ValueError, "Expected 3 frames, decoded 4"):
+                process_video.main()
+        self.assertEqual(list(self.folder.iterdir()), [video])
+        self.assertEqual(video.read_bytes(), saved)
+
     def test_threshold_option(self):
         path = self.folder / "cli.mkv"
         command = ["process_video.py", "--pattern", "--limit", "1", "--mode", "mask",
