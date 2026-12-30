@@ -26,6 +26,23 @@ for(const [ending,eol] of [['LF','\n'],['CRLF','\r\n']]){
   assert.throws(()=>run(truncated,9),/Incorrect pixel count/,`${ending} header, truncated raster`)
 }
 
+for (const [ending, eol] of [['LF', '\n'], ['CRLF', '\r\n']]) {
+  const header = Buffer.from(
+    [
+      'P5',
+      '# comment before dimensions',
+      '3 1',
+      '# comment before maxval',
+      '255',
+      '',
+    ].join(eol),
+    'ascii'
+  )
+  const pgm = Buffer.concat([header, Buffer.from([35, 36, 255])])
+  assert.equal(run(pgm, 35).count, 2, `Expected 2 foreground pixels at cutoff 35 (${ending})`)
+  assert.equal(run(pgm, 34).count, 3, `Expected 3 foreground pixels at cutoff 34 (${ending})`)
+}
+
 console.log('maskstride workflow checks passed')
 
 import {track} from '../tools/track.mjs'
