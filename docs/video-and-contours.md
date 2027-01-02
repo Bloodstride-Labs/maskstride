@@ -151,6 +151,46 @@ assert ms.countNonZero(mask) == 10
 assert ms.contourArea(line[0]) == 0
 ~~~
 
+## Count directed crossings
+
+Generate a deterministic, camera-free moving-square clip in a temporary directory (following `test_crossing_tracks` in `test_media.py` rather than `--pattern`), then run `process_video.py` with `--tracks` and `--line 160 0 160 359`:
+
+~~~sh
+TMP_DIR="$(mktemp -d)"
+python - <<'EOF'
+import os
+import numpy as np
+import maskstride as ms
+
+tmp_dir = os.environ["TMP_DIR"]
+source = os.path.join(tmp_dir, "moving_square.mkv")
+with ms.VideoWriter(source, "FFV1", 30, (320, 360)) as writer:
+    for i in range(60):
+        frame = np.zeros((360, 320, 3), dtype=np.uint8)
+        x = 20 + i * 4 if i < 30 else 260 - (i - 30) * 4
+        frame[160:200, x:x + 40] = 255
+        writer.write(frame)
+EOF
+
+python process_video.py --input "$TMP_DIR/moving_square.mkv" --limit 60 --fps 30 --mode mask --codec FFV1 \
+  --tracks "$TMP_DIR/crossings.jsonl" --output "$TMP_DIR/crossings.mkv" \
+  --line 160 0 160 359 --verify-output
+~~~
+
+When `--roi X Y WIDTH HEIGHT` is active, frames are cropped before processing and all ROI, track, and `--line` coordinates are **crop-local** (origin `(0, 0)` is the top-left corner of the crop).
+
+For `--line 160 0 160 359`, the crossing sign convention is:
+- `negative`: left-to-right across the line
+- `positive`: right-to-left across the line
+
+JSONL crossing rows written by the tracker use `id` for the track and nest `direction` and `previous_frame` under `crossing` (for example, `{"id": 1, "frame": ..., "crossing": {"direction": "negative", "previous_frame": ...}}`). Verify the actual `crossings` summary from your local or CI run rather than assuming counts without execution.
+
+Remove the temporary directory when finished:
+
+~~~sh
+rm -rf "$TMP_DIR"
+~~~
+
 ## Measure time inside a zone
 
 ~~~sh
